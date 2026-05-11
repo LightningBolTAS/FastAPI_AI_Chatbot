@@ -1,0 +1,10 @@
+{
+  "projectId": "fastapi-ai-chatbot",
+  "appId": "1:575351302228:web:2c4baa93a7ebafa61a65c1",
+  "apiKey": "AIzaSyBEKfDRCkmCx6_E-0pCMepaxzTTedisTdg",
+  "authDomain": "fastapi-ai-chatbot.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-572cbdc9-a1c3-4212-9f7c-1bc94ac3973a",
+  "storageBucket": "fastapi-ai-chatbot.firebasestorage.app",
+  "messagingSenderId": "575351302228",
+  "measurementId": ""
+}

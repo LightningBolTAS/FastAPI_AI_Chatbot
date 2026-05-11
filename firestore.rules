@@ -1,0 +1,58 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidConversation(data) {
+      return data.title is string && data.title.size() <= 100 &&
+             data.userId == request.auth.uid &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data) {
+      return data.text is string && data.text.size() <= 5000 &&
+             data.sender in ['user', 'ai'] &&
+             data.timestamp is timestamp &&
+             data.conversationId is string;
+    }
+
+    // Conversations collection
+    match /conversations/{conversationId} {
+      allow create: if isSignedIn() && isValidId(conversationId) && isValidConversation(request.resource.data);
+      allow get: if isSignedIn() && isOwner(resource.data.userId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && isOwner(resource.data.userId) &&
+                       isValidConversation(request.resource.data) &&
+                       request.resource.data.userId == resource.data.userId; // Immutable userId
+      allow delete: if isSignedIn() && isOwner(resource.data.userId);
+
+      // Messages sub-collection
+      match /messages/{messageId} {
+        allow create: if isSignedIn() && 
+                         get(/databases/$(database)/documents/conversations/$(conversationId)).data.userId == request.auth.uid &&
+                         isValidMessage(request.resource.data);
+        allow list, get: if isSignedIn() && 
+                            get(/databases/$(database)/documents/conversations/$(conversationId)).data.userId == request.auth.uid;
+        // Messages are usually immutable in a chat history
+        allow update, delete: if false;
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "entities": {
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Represents a chat conversation thread.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "lastMessage": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" }
+      },
+      "required": ["title", "updatedAt", "userId"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A single message within a conversation.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "sender": { "type": "string", "enum": ["user", "ai"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "conversationId": { "type": "string" }
+      },
+      "required": ["text", "sender", "timestamp", "conversationId"]
+    }
+  },
+  "firestore": {
+    "/conversations/{conversationId}": {
+      "schema": "Conversation",
+      "description": "Top-level collection for chat threads."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Sub-collection of messages for a specific conversation."
+    }
+  }
+}
